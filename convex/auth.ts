@@ -49,6 +49,12 @@ export const createAuth = (ctx: GenericCtx<DataModel>) =>
 			mcp({
 				loginPage: "/oauth/login",
 				resource: MCP_RESOURCE_URL,
+				// Authorization server metadata takes the plugin's top-level
+				// `metadata`; `oidcConfig.metadata` only reaches the protected
+				// resource document.
+				metadata: {
+					scopes_supported: [...MCP_SCOPES],
+				},
 				oidcConfig: {
 					consentPage: "/oauth/consent",
 					loginPage: "/oauth/login",
