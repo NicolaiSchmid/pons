@@ -18,16 +18,6 @@ export const MCP_OAUTH_SCOPES = [
 	"templates:read",
 ] as const;
 
-export const MCP_RESOURCE_SCOPES = [
-	"read",
-	"write",
-	"send",
-	"messages:read",
-	"messages:write",
-	"conversations:read",
-	"templates:read",
-] as const;
-
 function getBaseUrl(origin?: string) {
 	return origin ?? process.env.NEXT_PUBLIC_APP_URL ?? "https://pons.chat";
 }

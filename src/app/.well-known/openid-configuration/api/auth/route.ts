@@ -1,24 +1,8 @@
-function getUpstreamUrl(request: Request) {
-	return new URL("/api/auth/.well-known/openid-configuration", request.url);
-}
+import { proxyAuthMetadata } from "@/lib/auth-metadata-proxy";
 
-export async function GET(request: Request) {
-	const upstream = await fetch(getUpstreamUrl(request), {
-		headers: {
-			accept: "application/json",
-		},
-		cache: "no-store",
-	});
-
-	return new Response(await upstream.text(), {
-		status: upstream.status,
-		headers: {
-			"Content-Type":
-				upstream.headers.get("content-type") ??
-				"application/json; charset=utf-8",
-			"Cache-Control":
-				upstream.headers.get("cache-control") ??
-				"public, max-age=15, stale-while-revalidate=15, stale-if-error=86400",
-		},
-	});
+export function GET(request: Request) {
+	return proxyAuthMetadata(
+		request,
+		"/api/auth/.well-known/oauth-authorization-server",
+	);
 }

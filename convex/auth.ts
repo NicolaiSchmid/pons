@@ -26,6 +26,39 @@ const MCP_SCOPES = [
 	"templates:read",
 ] as const;
 
+/**
+ * better-auth 1.5.5 builds the authorization server metadata from the mcp
+ * plugin's top-level `metadata` (`getMCPProviderMetadata(ctx, options)`),
+ * while `oidcConfig.metadata` only reaches the protected resource document.
+ * `MCPOptions` does not declare `metadata`, so the options are a separate
+ * object: a variable, unlike an inline literal, may carry the extra field.
+ */
+const MCP_OPTIONS = {
+	loginPage: "/oauth/login",
+	resource: MCP_RESOURCE_URL,
+	metadata: {
+		scopes_supported: [...MCP_SCOPES],
+	},
+	oidcConfig: {
+		consentPage: "/oauth/consent",
+		loginPage: "/oauth/login",
+		scopes: [
+			"read",
+			"write",
+			"send",
+			"messages:read",
+			"messages:write",
+			"conversations:read",
+			"templates:read",
+		],
+		metadata: {
+			scopes_supported: [...MCP_SCOPES],
+		},
+	},
+} satisfies Parameters<typeof mcp>[0] & {
+	metadata: { scopes_supported: string[] };
+};
+
 export const authComponent = createClient<DataModel>(components.betterAuth);
 
 export const createAuth = (ctx: GenericCtx<DataModel>) =>
@@ -45,29 +78,7 @@ export const createAuth = (ctx: GenericCtx<DataModel>) =>
 				configId: FACEBOOK_CONFIG_ID,
 			},
 		},
-		plugins: [
-			mcp({
-				loginPage: "/oauth/login",
-				resource: MCP_RESOURCE_URL,
-				oidcConfig: {
-					consentPage: "/oauth/consent",
-					loginPage: "/oauth/login",
-					scopes: [
-						"read",
-						"write",
-						"send",
-						"messages:read",
-						"messages:write",
-						"conversations:read",
-						"templates:read",
-					],
-					metadata: {
-						scopes_supported: [...MCP_SCOPES],
-					},
-				},
-			}),
-			convex({ authConfig }),
-		],
+		plugins: [mcp(MCP_OPTIONS), convex({ authConfig })],
 	});
 
 type AuthUser = Awaited<ReturnType<typeof authComponent.safeGetAuthUser>>;
